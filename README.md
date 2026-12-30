@@ -1,17 +1,19 @@
 # LivePix
 
-مشروع Flutter لأندرويد يتيح اختيار صورة ومقطع فيديو وعرضهما معًا كذكرى متحركة داخل التطبيق.
+Flutter Android app for creating a local paired-photo-and-video memory.
 
-## المتطلبات
-- Flutter 3.47.2 أو أحدث متوافق
-- Java 17
-- Android SDK
+## Current features
+- Pick a photo and a video from the device gallery.
+- Preview the photo and play/seek the selected video.
+- Give the memory a title.
+- Save a persistent local copy of both files in the app's private documents directory.
+- Browse saved memories, share both files, or delete a saved memory.
+- No account or subscription is required.
 
-## البناء
-```bash
-flutter pub get
-flutter build apk --release
-```
+## Important format note
+This version stores a photo and a video as two linked files with a local JSON index.
+It does **not** yet create the native Apple Live Photo container/metadata. Compatibility
+with Apple's Photos app is therefore not claimed.
 
-## ملاحظة
-هذا المشروع ينشئ تجربة ربط وعرض محلية بين صورة وفيديو. لا ينشئ ملف Apple Live Photo أصليًا ولا يدّعي التوافق مع صيغة Apple الخاصة.
+## Build
+Use Flutter 3.47.2 with Java 17, then run `flutter pub get` and build the Android APK.
