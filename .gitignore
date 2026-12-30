@@ -5,7 +5,7 @@
 .pub-cache/
 .pub/
 build/
-android/.gradle/
-android/local.properties
+coverage/
 .idea/
-.vscode/
+*.iml
+android/local.properties
