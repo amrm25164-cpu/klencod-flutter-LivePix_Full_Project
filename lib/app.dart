@@ -6,17 +6,16 @@ class LivePixApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const gold = Color(0xFFC9A227);
+    const ink = Color(0xFF111318);
     return MaterialApp(
-      title: 'LivePix',
       debugShowCheckedModeBanner: false,
+      title: 'LivePix',
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0E0E10),
-        colorScheme: const ColorScheme.dark(
-          primary: gold,
-          secondary: Color(0xFFF4EFE3),
-          surface: Color(0xFF19191D),
+        scaffoldBackgroundColor: ink,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF8C7CFF),
+          brightness: Brightness.dark,
         ),
         useMaterial3: true,
       ),

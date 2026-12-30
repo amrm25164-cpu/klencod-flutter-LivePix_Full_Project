@@ -1,23 +1,19 @@
 name: livepix
-description: LivePix motion photo creator and viewer.
+description: LivePix Android starter for pairing a still image with a short motion clip.
 publish_to: 'none'
 version: 1.0.0+1
-
 environment:
-  sdk: '>=3.3.0 <4.0.0'
-
+  sdk: '>=3.6.0 <4.0.0'
 dependencies:
   flutter:
     sdk: flutter
   image_picker: ^1.1.2
-  video_player: ^2.9.2
   path_provider: ^2.1.5
-  permission_handler: ^11.3.1
-
+  video_player: ^2.9.2
+  share_plus: ^10.1.4
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
-
 flutter:
   uses-material-design: true

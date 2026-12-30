@@ -1,117 +1,104 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'editor_screen.dart';
+import '../services/live_pair_service.dart';
 import 'gallery_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
-
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final ImagePicker _picker = ImagePicker();
+  final _picker = ImagePicker();
+  final _service = LivePairService();
+  XFile? _photo;
+  XFile? _motion;
+  bool _busy = false;
+  String? _result;
 
-  Future<void> _pickImage() async {
+  Future<void> _pickPhoto() async {
+    final file = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 100);
+    if (file != null) setState(() { _photo = file; _result = null; });
+  }
+
+  Future<void> _pickMotion() async {
+    final file = await _picker.pickVideo(source: ImageSource.gallery, maxDuration: const Duration(seconds: 5));
+    if (file != null) setState(() { _motion = file; _result = null; });
+  }
+
+  Future<void> _createPair() async {
+    if (_photo == null || _motion == null) return;
+    setState(() => _busy = true);
     try {
-      final image = await _picker.pickImage(source: ImageSource.gallery);
-      if (!mounted || image == null) return;
-      await Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => EditorScreen(imagePath: image.path),
-        ),
+      final path = await _service.createPair(
+        photo: File(_photo!.path),
+        motion: File(_motion!.path),
       );
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذّر فتح الصورة: $error')),
+      if (mounted) setState(() => _result = path);
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر إنشاء الحزمة: $e')),
       );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Widget _fileTile(String title, String? path, IconData icon, VoidCallback onTap) {
+    return Card(
+      color: const Color(0xFF20232B),
+      child: ListTile(
+        leading: Icon(icon, color: const Color(0xFFB8ACFF)),
+        title: Text(title),
+        subtitle: Text(path == null ? 'لم يتم الاختيار بعد' : path.split(Platform.pathSeparator).last,
+            maxLines: 1, overflow: TextOverflow.ellipsis),
+        trailing: const Icon(Icons.add_circle_outline),
+        onTap: onTap,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'LivePix',
-          style: TextStyle(
-            color: Color(0xFFC9A227),
-            fontWeight: FontWeight.w800,
-          ),
+      appBar: AppBar(title: const Text('LivePix'), actions: [
+        IconButton(
+          tooltip: 'المحفوظات',
+          icon: const Icon(Icons.collections_outlined),
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GalleryScreen())),
         ),
-        actions: [
-          IconButton(
-            tooltip: 'المعرض',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const GalleryScreen()),
-            ),
-            icon: const Icon(Icons.photo_library_outlined),
+      ]),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const SizedBox(height: 18),
+          const Icon(Icons.motion_photos_on, size: 66, color: Color(0xFFB8ACFF)),
+          const SizedBox(height: 14),
+          const Text('حوّل الصورة إلى ذكرى متحركة',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          const Text('اختر صورة ومقطع حركة قصيرًا، ثم أنشئ حزمة مرتبطة بهما.',
+              textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
+          const SizedBox(height: 28),
+          _fileTile('الصورة الثابتة', _photo?.path, Icons.image_outlined, _pickPhoto),
+          _fileTile('مقطع الحركة (حتى 5 ثوانٍ)', _motion?.path, Icons.videocam_outlined, _pickMotion),
+          const SizedBox(height: 18),
+          FilledButton.icon(
+            onPressed: (_photo != null && _motion != null && !_busy) ? _createPair : null,
+            icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome),
+            label: Text(_busy ? 'جارٍ الإنشاء...' : 'إنشاء LivePix'),
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(22),
-          children: [
-            const SizedBox(height: 24),
-            const Text(
-              'احتفظ باللحظة،\nمش بالصورة بس.',
-              style: TextStyle(
-                fontSize: 30,
-                height: 1.3,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'حوّل ذكرياتك إلى لحظات متحركة.',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.65)),
-            ),
-            const SizedBox(height: 34),
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: const Color(0xFF19191D),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: const Color(0x55C9A227)),
-              ),
-              child: Column(
-                children: [
-                  const Icon(
-                    Icons.motion_photos_on_outlined,
-                    size: 64,
-                    color: Color(0xFFC9A227),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'ابدأ بصورة من معرضك',
-                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'اختر صورة لفتح شاشة المعاينة.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white60),
-                  ),
-                  const SizedBox(height: 20),
-                  FilledButton.icon(
-                    onPressed: _pickImage,
-                    icon: const Icon(Icons.add_photo_alternate_outlined),
-                    label: const Text('اختيار صورة'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 28),
-            const Text(
-              'LivePix — الإصدار التأسيسي',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white38, fontSize: 12),
-            ),
+          if (_result != null) ...[
+            const SizedBox(height: 14),
+            const Text('تم إنشاء الحزمة محليًا:', style: TextStyle(color: Colors.greenAccent)),
+            SelectableText(_result!, style: const TextStyle(fontSize: 12)),
           ],
-        ),
+          const SizedBox(height: 24),
+          const Text('ملاحظة: هذه النسخة تنشئ زوج ملفات محليًا مع ملف تعريف مشترك. دعم Apple Live Photo الأصلي وبياناته الوصفية غير منفّذ بعد.',
+              style: TextStyle(color: Colors.orangeAccent, fontSize: 12)),
+        ],
       ),
     );
   }
